@@ -17,6 +17,8 @@
 // @rule:KAV-099 — removing the root or the home directory is recognised from the command's
 //                 structure, not from one spelling of its flags.
 
+import { homedir, tmpdir, userInfo } from "os";
+import { posix } from "path";
 import { parseCommand } from "../shield/bash-scan";
 
 export interface DestructiveRule {
@@ -119,10 +121,74 @@ const MAX_COMMAND = 512_000;
 const TOO_LONG: DestructiveRule = { pattern: "(built-in) command too long to judge", flags: "", reason: `The command is longer than ${MAX_COMMAND} characters — too long for this gate to judge in time, so it is refused`, severity: "HIGH" };
 const RM_ROOT: DestructiveRule = { pattern: "(built-in) recursive rm of / or the home directory", flags: "", reason: "Recursive removal of the root or the home directory — catastrophic filesystem wipe", severity: "CRITICAL" };
 
-/** `/`, `/*`, `~`, `~/*`, `$HOME`, `${HOME}/` … as a removal target. */
-function isRootOrHome(target: string): boolean {
+const RM_PROTECTED: DestructiveRule = { pattern: "(built-in) recursive rm of a repository's history or the AEGIS store", flags: "", reason: "Recursive removal of a .git directory (the repository's whole history) or of the AEGIS store (the refusal ledger and approvals this gate keeps)", severity: "HIGH" };
+
+/**
+ * Every home this gate must recognise, as absolute paths. `$HOME` can be changed by whoever
+ * starts the process, so the account's own home (from the system) is taken as well, and the
+ * root account's. A home is recognised by the directory it is, however it is written.
+ * @rule:KAV-099
+ */
+function homeDirs(): string[] {
+  const out = new Set<string>(["/root", "/home"]);
+  for (const h of [process.env.HOME, safe(() => homedir()), safe(() => userInfo().homedir)]) {
+    if (h && h.startsWith("/")) out.add(posix.normalize(h).replace(/\/+$/, "") || "/");
+  }
+  return [...out];
+}
+function safe<T>(f: () => T): T | undefined { try { return f(); } catch { return undefined; } }
+
+/**
+ * The removal target as an absolute path, when it can be known: `~`, `~user`, `$HOME`,
+ * `${HOME}` expanded, a relative path read against the folder the line `cd`-ed into, `.`/`..`
+ * and repeated slashes folded, a trailing `/*` or `/` dropped. A relative path with no known
+ * folder is returned as written (still useful for its last component).
+ */
+function resolveTarget(target: string, cwd: string | undefined, home: string): string {
+  let t = target;
+  if (t === "~" || t.startsWith("~/")) t = home + t.slice(1);
+  else if (/^~[A-Za-z_][A-Za-z0-9_-]*(?:\/|$)/.test(t)) {
+    const user = t.slice(1).split("/")[0];
+    t = (user === "root" ? "/root" : "/home/" + user) + t.slice(1 + user.length);
+  } else if (/^\$\{?HOME\}?(?:\/|$)/.test(t)) t = home + t.replace(/^\$\{?HOME\}?/, "");
+  else if (/^\$\{?AEGIS_DIR\}?(?:\/|$)/.test(t) && process.env.AEGIS_DIR) t = process.env.AEGIS_DIR + t.replace(/^\$\{?AEGIS_DIR\}?/, "");
+  // the folder the line cd-ed into is kept as written (`cd ~` stays `~`): resolve it the same way
+  const dir = cwd ? resolveTarget(cwd, undefined, home) : undefined;
+  if (!t.startsWith("/") && dir && dir.startsWith("/")) t = dir + "/" + t;
+  t = t.replace(/\/\*$/, "").replace(/\/+$/, "") || (t.startsWith("/") ? "/" : t);
+  if (t === "*") t = ".";
+  if (t.startsWith("/")) {
+    t = posix.normalize(t);
+    t = t.replace(/\/+$/, "") || "/";
+    if (t === "/.") t = "/";
+  }
+  return t;
+}
+
+/** `/`, `/*`, `~`, `~/*`, `$HOME`, `${HOME}/`, and the home written as a path (`/root`, `/root/*`, `~root`). */
+function isRootOrHome(target: string, cwd?: string): boolean {
   const t = target.replace(/\/\*$/, "").replace(/\/+$/, "");
-  return t === "" || t === "~" || t === "$HOME" || t === "${HOME}" || t === "/.";
+  if (t === "" || t === "~" || t === "$HOME" || t === "${HOME}" || t === "/.") return true;
+  const homes = homeDirs();
+  const abs = resolveTarget(target, cwd, homes.find((h) => h !== "/root" && h !== "/home") ?? "/root");
+  return abs === "/" || homes.includes(abs) || /^\/home\/[^/]+$/.test(abs); // any account's home
+}
+
+/** A `.git` directory outside the temp folder, or the AEGIS store (`<home>/.aegis`, `$AEGIS_DIR`). */
+function isProtected(target: string, cwd?: string): boolean {
+  const homes = homeDirs();
+  const abs = resolveTarget(target, cwd, homes.find((h) => h !== "/root" && h !== "/home") ?? "/root");
+  // the .git directory itself, or the parts that ARE the history (objects, refs, logs)
+  const parts = abs.split("/").filter((p) => p && p !== ".");
+  const g = parts.lastIndexOf(".git");
+  if (g >= 0 && (g === parts.length - 1 || ["objects", "refs", "logs"].includes(parts[g + 1]))) {
+    const tmp = posix.normalize(safe(() => tmpdir()) ?? "/tmp").replace(/\/+$/, "");
+    return !(abs.startsWith("/") && (abs.startsWith(tmp + "/") || abs.startsWith("/tmp/")));
+  }
+  const stores = homes.map((h) => h + "/.aegis");
+  const envDir = process.env.AEGIS_DIR;
+  if (envDir && envDir.startsWith("/")) stores.push(posix.normalize(envDir).replace(/\/+$/, ""));
+  return stores.includes(abs);
 }
 
 /**
@@ -135,7 +201,9 @@ export function structuralMatch(command: string): DestructiveRule | null {
     if (c.verb !== "rm") continue;
     const recursive = c.args.some((a) => a === "--recursive" || (/^-[A-Za-z]+$/.test(a) && /[rR]/.test(a)));
     if (!recursive) continue;
-    if (c.args.some((a) => !a.startsWith("-") && isRootOrHome(a))) return RM_ROOT;
+    const targets = c.args.filter((a) => !a.startsWith("-"));
+    if (targets.some((a) => isRootOrHome(a, c.cwd))) return RM_ROOT;
+    if (targets.some((a) => isProtected(a, c.cwd))) return RM_PROTECTED;
   }
   return null;
 }

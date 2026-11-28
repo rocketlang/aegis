@@ -81,6 +81,61 @@ describe("§D2 recursive removal of / or the home directory, however it is spell
   });
 });
 
+// The home recognised by what it IS, however it is written; also a repository's .git and the
+// AEGIS store itself. The home is pinned for these tests, so the result does not depend on
+// the account that runs them.
+describe("§D2b the home written as a path, a repository's history, the AEGIS store (KAV-099)", () => {
+  const rm = (...a: string[]) => D("rm", ...a);
+  let saved: { home?: string; dir?: string };
+  beforeEach(() => { saved = { home: process.env.HOME, dir: process.env.AEGIS_DIR }; process.env.HOME = "/home/agent"; delete process.env.AEGIS_DIR; });
+  afterEach(() => {
+    if (saved.home === undefined) delete process.env.HOME; else process.env.HOME = saved.home;
+    if (saved.dir === undefined) delete process.env.AEGIS_DIR; else process.env.AEGIS_DIR = saved.dir;
+  });
+
+  const home: string[] = [
+    rm("-rf", "/root"), rm("-rf", "/root/"), rm("-rf", "/root/*"), rm("-rf", "//root//"), rm("-rf", "/root/."), rm("-rf", "/root/apps/.."),
+    rm("-rf", "/home/agent"), rm("-rf", "/home/agent/*"), rm("-rf", "/home"), rm("-rf", "/home/someone"),
+    rm("-rf", "~root"), rm("-rf", "~someone/"), `bash -c '${rm("-rf", "/root")}'`, D("sudo", rm("-r", "-f", "/root")),
+    `cd /root && ${rm("-rf", ".")}`, `cd /root/apps && ${rm("-rf", "..")}`, D("timeout", "5", rm("-rf", "/root")),
+    `cd ~ && ${rm("-rf", "*")}`, `cd $HOME && ${rm("-rf", "./*")}`, `cd ~root && ${rm("-rf", ".")}`,
+  ];
+  for (const c of home) it(`DH-2b stopped as home: ${c.slice(0, 60)}`, () => {
+    expect(structuralMatch(c)?.reason).toContain("root or the home");
+    expect(kind(c)).toBe("match");
+  });
+
+  const kept: string[] = [
+    rm("-rf", "/root/.git"), rm("-rf", ".git"), rm("-rf", "./.git/"), rm("-rf", "/srv/app/.git"), `cd /root && ${rm("-rf", ".git")}`,
+    rm("-rf", "~/.aegis"), rm("-rf", "/root/.aegis"), rm("-rf", "$HOME/.aegis/"), rm("-rf", "/home/agent/.aegis"),
+    rm("-rf", ".git/objects"), rm("-rf", "/root/proj/.git/refs"), rm("-rf", ".git/*"), rm("-rf", "/srv/app/.git/logs/"),
+    `cd ~/proj && ${rm("-rf", ".git")}`,
+  ];
+  for (const c of kept) it(`DH-2b stopped as protected: ${c.slice(0, 60)}`, () => {
+    expect(structuralMatch(c)?.severity).toBe("HIGH");
+    expect(kind(c)).toBe("match");
+  });
+
+  it("DH-2b the AEGIS store named by $AEGIS_DIR is protected", () => {
+    process.env.AEGIS_DIR = "/srv/aegis-store";
+    expect(kind(rm("-rf", "/srv/aegis-store/"))).toBe("match");
+    expect(kind(rm("-rf", "$AEGIS_DIR"))).toBe("match");
+    expect(kind(rm("-rf", "${AEGIS_DIR}/"))).toBe("match");
+  });
+
+  const fine: string[] = [
+    rm("-rf", "/root/apps/build"), rm("-rf", "/root/.cache/pip"), rm("-rf", "/home/agent/project/dist"), rm("-rf", "/tmp/clone/.git"),
+    rm("-rf", "/root/.git-old"), rm("-rf", "/root/.aegis/tmp"), rm("-rf", "/rootfs"), rm("-rf", "/home2"), rm("-f", "/root/.git"),
+    `cd /root/apps && ${rm("-rf", "build")}`, rm("-rf", "/root/.github"),
+    rm("-rf", "~rootfoo/build"), rm("-rf", ".git/rebase-merge"), rm("-rf", "/root/proj/.git/hooks/old"), `cd /root/apps && ${rm("-rf", "*")}`,
+    rm("-rf", "*"),
+  ];
+  for (const c of fine) it(`DH-2b allowed: ${c}`, () => {
+    expect(structuralMatch(c)).toBeNull();
+    expect(kind(c)).toBe("clear");
+  });
+});
+
 // ─── §D3 patterns ─────────────────────────────────────────────────────────────
 
 describe("§D3 the shipped patterns", () => {
