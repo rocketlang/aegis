@@ -3,7 +3,8 @@
 // Both outcomes per rule (@rule:guards-assert-both-outcomes). Runs under a scratch HOME: the
 // modules are imported only after HOME is set, so the box's own ~/.aegis is never read or written.
 import { describe, it, expect } from "bun:test";
-import { mkdtempSync } from "fs";
+import { mkdtempSync, writeFileSync } from "fs";
+import { createHash } from "crypto";
 import { tmpdir, userInfo } from "os";
 import { join } from "path";
 
@@ -90,6 +91,27 @@ describe("ANU-I-012 — send", () => {
   });
   it("an unknown channel is UNKNOWN, which refuses", () => {
     expect(judge(mail({ channel: "sms" as any })).verdict).toBe("REFUSE");
+  });
+  // Seen 2 Dec 2026: an older grant without attach_from came first and refused a message a newer grant allowed.
+  describe("with files, the mandate whose attach_from admits them is preferred", () => {
+    const OUT = mkdtempSync(join(HOME, "outbox-")), ELSE = mkdtempSync(join(HOME, "elsewhere-"));
+    const f = join(OUT, "design.pdf"); writeFileSync(f, "design");
+    const g = join(ELSE, "key.txt"); writeFileSync(g, "secret");
+    const sha = (s: string) => createHash("sha256").update(s).digest("hex");
+    const old = mandate({}, { id: "send-old" }), withFiles = mandate({ attach_from: [OUT] }, { id: "send-new" });
+    it("older grant first, newer one admits the file: PERMIT under the newer grant", () => {
+      const d = judge(mail({ attachments: [{ path: f, sha256: sha("design") }] }), ctx({ mandates: [old, withFiles] }));
+      expect(d.verdict).toBe("PERMIT");
+      expect(d.mandate_id).toBe("send-new");
+    });
+    it("no grant admits the file: still REFUSE (a preference, never a widening)", () => {
+      const d = judge(mail({ attachments: [{ path: g, sha256: sha("secret") }] }), ctx({ mandates: [old, withFiles] }));
+      expect(d.verdict).toBe("REFUSE");
+      expect(ids(d)).toContain("ANU-I-012.attachments");
+    });
+    it("no files: the first grant that covers the recipients, as before", () => {
+      expect(judge(mail(), ctx({ mandates: [old, withFiles] })).mandate_id).toBe("send-old");
+    });
   });
 });
 

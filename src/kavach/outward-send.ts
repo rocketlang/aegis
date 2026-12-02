@@ -113,7 +113,16 @@ export const sendPlugin: OutwardPlugin<SendProposal, SendLimits, SendHandoff> = 
     const mine = mandates.filter((m) => m.limits.identities.some((i) => lc(i) === lc(p.from)));
     const inLane = mine.filter((m) => !m.limits.lanes || m.limits.lanes.some((x) => lc(x) === lc(String(p.lane))));
     const covers = (m: OutwardMandate<SendLimits>) => all(p).every((a) => typeof a === "string" && onList(a, m.limits.recipients));
-    return inLane.find(covers) ?? inLane.find((m) => m.limits.ask_on_new_recipient) ?? inLane[0] ?? mine[0] ?? null;
+    // With files attached, prefer, among the mandates that cover every recipient, one whose attach_from admits
+    // every file (seen 2 Dec 2026: an older grant without attach_from came first and refused a message a newer
+    // grant allowed). A preference only: the chosen mandate is still judged by every rule, attachments included,
+    // so this can never let a file through that its mandate does not allow.
+    const files = Array.isArray(p.attachments) ? p.attachments : [];
+    const admits = (m: OutwardMandate<SendLimits>) => !!m.limits.attach_from?.length
+      && files.every((a) => { try { return attachmentProblem(a, m.limits.attach_from!) === null; } catch { return false; } });
+    const covering = inLane.filter(covers);
+    return (files.length ? covering.find(admits) : undefined) ?? covering[0]
+      ?? inLane.find((m) => m.limits.ask_on_new_recipient) ?? inLane[0] ?? mine[0] ?? null;
   },
 
   permissives: [
