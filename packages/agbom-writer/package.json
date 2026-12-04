@@ -1,0 +1,16 @@
+{
+  "name": "@xshieldai/agbom-writer",
+  "version": "0.1.0",
+  "description": "Write and check OWASP Agent Control Standard (ACS) AgBOM v0.1.0 documents: RFC 8785 canonical JSON, agbom_hash, snapshots, diffs and the agbom/snapshot and agbom/changed hook payloads. No dependencies.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Capt. Anil Sharma",
+  "main": "src/index.mjs",
+  "exports": { ".": "./src/index.mjs" },
+  "files": ["src", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "keywords": ["agbom", "owasp", "agent-control-standard", "acs", "ai-bom", "mcp", "rfc8785", "jcs", "agentic-security", "xshieldai"],
+  "repository": { "type": "git", "url": "git+https://github.com/rocketlang/aegis.git", "directory": "packages/agbom-writer" },
+  "publishConfig": { "access": "public" }
+}
