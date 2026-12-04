@@ -6,11 +6,39 @@
   "license": "MIT",
   "author": "Capt. Anil Sharma",
   "main": "src/index.mjs",
-  "exports": { ".": "./src/index.mjs" },
-  "files": ["src", "README.md", "LICENSE"],
-  "engines": { "node": ">=18" },
-  "scripts": { "test": "node --test test/*.test.mjs" },
-  "keywords": ["agbom", "owasp", "agent-control-standard", "acs", "ai-bom", "mcp", "rfc8785", "jcs", "agentic-security", "xshieldai"],
-  "repository": { "type": "git", "url": "git+https://github.com/rocketlang/aegis.git", "directory": "packages/agbom-writer" },
-  "publishConfig": { "access": "public" }
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "bun test",
+    "prepublishOnly": "node ../../scripts/publish-guard.mjs"
+  },
+  "keywords": [
+    "agbom",
+    "owasp",
+    "agent-control-standard",
+    "acs",
+    "ai-bom",
+    "mcp",
+    "rfc8785",
+    "jcs",
+    "agentic-security",
+    "xshieldai"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rocketlang/aegis.git",
+    "directory": "packages/agbom-writer"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }
