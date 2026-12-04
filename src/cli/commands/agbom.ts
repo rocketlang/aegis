@@ -6,13 +6,16 @@
 // `aegis agbom events [--session ID]`          the agbom/changed events, oldest first, with a chain check
 // `aegis agbom declared`                       the declared inventory
 // `aegis agbom declare <server> (--all | --tools a,b) --reason "..." [--endpoint URI] [--version V]`
+// `aegis agbom declare <server> --from-agbom <file.acs.json> --reason "..."`  tools pinned at their compiled versions (KAV-109)
+// `aegis agbom pins`                           pinned tools that still hold, and those that lapsed (exit 1 if any)
 //                                              a person's act (KAV-105): refused as a tool call by the shield
 // `aegis agbom undeclare <server>`             taking a declaration away is open to anyone: it gives no power
 
 import { readFileSync, existsSync, readdirSync } from "fs";
 import { getAegisDir } from "../../core/config";
-import { loadDeclared, saveDeclared, loadSession, snapshot, paths, sha256, jcs } from "../../kavach/tool-drift";
+import { loadDeclared, saveDeclared, loadSession, snapshot, paths, sha256, jcs, agbomHashHolds, declaredStatus } from "../../kavach/tool-drift";
 import { userInfo } from "os";
+import { resolve } from "path";
 
 const flag = (a: string[], f: string): string | undefined => { const i = a.indexOf(f); return i >= 0 ? a[i + 1] : undefined; };
 
@@ -56,9 +59,29 @@ export default async function agbom(args: string[], dir = getAegisDir()): Promis
   if (sub === "declare") {
     const server = args[1];
     const reason = flag(args, "--reason");
+    const from = flag(args, "--from-agbom");
+    if (from) {
+      // KAV-109: declare exactly the tools of a compiled AgBOM, each pinned at its version
+      if (!server || server.startsWith("--") || !reason) { process.stderr.write('usage: aegis agbom declare <server> --from-agbom <file.acs.json> --reason "..."\n'); return 2; }
+      const path = resolve(from);
+      let doc: Record<string, any>;
+      try { doc = JSON.parse(readFileSync(path, "utf-8")); } catch { say(`cannot read ${path}`); return 2; }
+      if (!agbomHashHolds(doc)) { say(`refused: the agbom_hash of ${path} does not hold (the file was changed after it was compiled)`); return 2; }
+      const tools = (doc.components ?? []).filter((c: any) => c.type === "tool");
+      if (!tools.length) { say(`refused: ${path} lists no tools`); return 2; }
+      const pins: Record<string, string> = Object.fromEntries(tools.map((c: any) => [c.id, String(c.version)]));
+      const srv = (doc.components ?? []).find((c: any) => c.type === "mcp_server");
+      const ep = flag(args, "--endpoint") ?? (srv?.endpoint && !String(srv.endpoint).startsWith("urn:") ? srv.endpoint : undefined);
+      const d = loadDeclared(dir);
+      d.servers[server] = { tools: Object.keys(pins).sort(), declared_by: userInfo().username, at: new Date().toISOString(), reason, ...(ep ? { endpoint: ep } : {}),
+        pins, agbom: path, agbom_hash: doc.agbom_hash };
+      saveDeclared(dir, d);
+      say(`declared ${server}: ${tools.length} tools pinned from ${path} (agbom_hash ${String(doc.agbom_hash).slice(0, 12)})`);
+      return 0;
+    }
     const tools = args.includes("--all") ? ["*"] : (flag(args, "--tools") ?? "").split(",").map((t) => t.trim()).filter(Boolean);
     if (!server || server.startsWith("--") || !reason || !tools.length) {
-      process.stderr.write('usage: aegis agbom declare <server> (--all | --tools a,b) --reason "..."\n'); return 2;
+      process.stderr.write('usage: aegis agbom declare <server> (--all | --tools a,b | --from-agbom file) --reason "..."\n'); return 2;
     }
     const d = loadDeclared(dir);
     const endpoint = flag(args, "--endpoint"), version = flag(args, "--version");
@@ -66,6 +89,20 @@ export default async function agbom(args: string[], dir = getAegisDir()): Promis
     saveDeclared(dir, d);
     say(`declared ${server}: ${tools.join(", ")}`);
     return 0;
+  }
+  if (sub === "pins") {
+    // KAV-109/110: which pinned tools still hold, and which have lapsed and why. Exit 1 when any has lapsed.
+    const d = loadDeclared(dir);
+    let lapsed = 0, pinned = 0;
+    for (const [server, s] of Object.entries(d.servers)) {
+      if (!s.pins) { say(`${server}: no pins (declared ${s.tools.includes("*") ? "with *" : `by name, ${s.tools.length} tools`})`); continue; }
+      const bad = Object.keys(s.pins).map((t) => declaredStatus(`mcp__${server}__${t}`, d)).filter((x) => !x.declared);
+      pinned += Object.keys(s.pins).length; lapsed += bad.length;
+      say(`${server}: ${Object.keys(s.pins).length} pinned from ${s.agbom}, ${bad.length} lapsed`);
+      for (const b of bad) say(`  ${b.rule}  ${b.reason}`);
+    }
+    if (!pinned) say("nothing is pinned");
+    return lapsed ? 1 : 0;
   }
   if (sub === "undeclare") {
     const server = args[1];
@@ -76,6 +113,6 @@ export default async function agbom(args: string[], dir = getAegisDir()): Promis
     say(`undeclared ${server}`);
     return 0;
   }
-  process.stderr.write("usage: aegis agbom show|events|declared|declare|undeclare (see the header of src/cli/commands/agbom.ts)\n");
+  process.stderr.write("usage: aegis agbom show|events|declared|declare|undeclare|pins (see the header of src/cli/commands/agbom.ts)\n");
   return 2;
 }

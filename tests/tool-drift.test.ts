@@ -5,7 +5,7 @@ import { describe, it, expect, afterAll } from "bun:test";
 import { mkdtempSync, rmSync, readFileSync, writeFileSync, existsSync } from "fs";
 import { join } from "path";
 import { tmpdir } from "os";
-import { judgePre, judgePost, isDeclared, snapshot, jcs, sha256, parseMcpName, loadDeclared, type Declared, type SessionState } from "../src/kavach/tool-drift";
+import { judgePre, judgePost, isDeclared, declaredStatus, snapshot, jcs, sha256, parseMcpName, loadDeclared, type Declared, type SessionState, type AgbomReader } from "../src/kavach/tool-drift";
 import checkToolDrift, { driftMode } from "../src/cli/commands/check-tool-drift";
 import agbom from "../src/cli/commands/agbom";
 import { bashFileVerdict, loadShieldRules } from "../src/shield/injection-detector";
@@ -163,5 +163,68 @@ describe("KAV-105 declaring is a person's act", () => {
     expect(loadDeclared(dir).servers.stranger.tools).toEqual(["search", "fetch"]);
     expect(await agbom(["undeclare", "stranger"], dir)).toBe(0);
     expect(loadDeclared(dir).servers.stranger).toBeUndefined();
+  });
+});
+
+describe("KAV-109/110 version pins: an approval lapses per tool, on what changed", () => {
+  const tool = (id: string, version: string) => ({ id, type: "tool", name: id, version, provider: "p", tool_fields: { capability: `p.${id}.read` } });
+  const doc = (tools: [string, string][]) => { const d: Record<string, unknown> = { agbom_version: "0.1.0", agent: { agent_id: "a" }, components: tools.map(([i, v]) => tool(i, v)), generated_at: "2026-12-04T00:00:00Z" }; d.agbom_hash = sha256(jcs(d)); return d; };
+  const pinned = (pins: Record<string, string>): Declared => ({ schema: "aegis-agbom-declared-v1", servers: { m: { tools: Object.keys(pins), declared_by: "t", at: "t", reason: "r", pins, agbom: "/x/m.acs.json" } } });
+  const reader = (d: Record<string, unknown> | null): AgbomReader => () => d as any;
+  const D = pinned({ a: "sha256:1", b: "sha256:2" });
+
+  it("a pin holds while the compiled AgBOM still has the tool at that version", () => {
+    expect(declaredStatus("mcp__m__a", D, reader(doc([["a", "sha256:1"], ["b", "sha256:2"]])))).toMatchObject({ declared: true });
+  });
+  it("one tool changes: only that tool lapses, the other stands (her rule, not a whole-document lapse)", () => {
+    const r = reader(doc([["a", "sha256:9"], ["b", "sha256:2"]]));
+    expect(declaredStatus("mcp__m__a", D, r)).toMatchObject({ declared: false, rule: "KAV-109" });
+    expect(declaredStatus("mcp__m__a", D, r).reason).toContain("sha256:1 -> sha256:9");
+    expect(declaredStatus("mcp__m__b", D, r)).toMatchObject({ declared: true });
+  });
+  it("a tool removed from the compiled inventory lapses; a new tool in the file is not declared by it", () => {
+    const r = reader(doc([["b", "sha256:2"], ["c", "sha256:3"]]));
+    expect(declaredStatus("mcp__m__a", D, r).reason).toContain("no longer in the compiled inventory");
+    expect(declaredStatus("mcp__m__c", D, r)).toMatchObject({ declared: false, rule: "KAV-104" });
+  });
+  it("KAV-110: an unreadable or hand-edited AgBOM cannot vouch for a pin", () => {
+    expect(declaredStatus("mcp__m__a", D, reader(null))).toMatchObject({ declared: false, rule: "KAV-110" });
+    const edited = doc([["a", "sha256:1"], ["b", "sha256:2"]]); (edited as any).agent.name = "edited"; // hash no longer holds
+    expect(declaredStatus("mcp__m__a", D, reader(edited))).toMatchObject({ declared: false, rule: "KAV-110" });
+  });
+  it("declared without pins (by name or *) is unchanged by any file", () => {
+    expect(isDeclared("mcp__mari8x__voyage_estimate", declared, reader(null))).toBe(true);
+  });
+  it("enforce: a changed tool is asked; a yes holds until the tool changes again", () => {
+    const s = st();
+    const v9 = reader(doc([["a", "sha256:9"], ["b", "sha256:2"]]));
+    expect(judgePre("mcp__m__a", s, D, "enforce", "t1", "h", v9)).toMatchObject({ decision: "ASK", rule: "KAV-109" });
+    expect(judgePost("mcp__m__a", s, "t2")).toBe(true);
+    expect(judgePre("mcp__m__a", s, D, "enforce", "t3", "h", v9)).toMatchObject({ decision: "ALLOW", rule: "KAV-106" });
+    const v10 = reader(doc([["a", "sha256:10"], ["b", "sha256:2"]]));
+    expect(judgePre("mcp__m__a", s, D, "enforce", "t4", "h", v10)).toMatchObject({ decision: "ASK", rule: "KAV-109" });
+  });
+  it("monitor: a tool that lapses mid-session warns again, with its reason", () => {
+    const s = st();
+    expect(judgePre("mcp__m__a", s, D, "monitor", "t1", "h", reader(doc([["a", "sha256:1"], ["b", "sha256:2"]])))).toMatchObject({ decision: "ALLOW", warn: false });
+    const j = judgePre("mcp__m__a", s, D, "monitor", "t2", "h", reader(doc([["a", "sha256:9"], ["b", "sha256:2"]])));
+    expect(j).toMatchObject({ decision: "ALLOW_UNDECLARED", rule: "KAV-109", warn: true });
+  });
+  it("declare --from-agbom pins every tool; refuses a hand-edited file; pins reports lapses (exit 1)", async () => {
+    const dir = fresh();
+    const f = join(dir, "m.acs.json");
+    writeFileSync(f, JSON.stringify(doc([["a", "sha256:1"], ["b", "sha256:2"]])));
+    expect(await agbom(["declare", "m", "--from-agbom", f, "--reason", "compiled"], dir)).toBe(0);
+    const s = loadDeclared(dir).servers.m;
+    expect(s.pins).toEqual({ a: "sha256:1", b: "sha256:2" });
+    expect(s.agbom).toBe(f);
+    expect(await agbom(["pins"], dir)).toBe(0);
+    writeFileSync(f, JSON.stringify(doc([["a", "sha256:10"], ["b", "sha256:2"]]))); // a recompile: a's definition changed
+    expect(await agbom(["pins"], dir)).toBe(1);
+    expect(isDeclared("mcp__m__b", loadDeclared(dir))).toBe(true);
+    expect(isDeclared("mcp__m__a", loadDeclared(dir))).toBe(false);
+    const bad = doc([["a", "sha256:1"]]); (bad as any).agent.name = "edited";
+    writeFileSync(join(dir, "bad.acs.json"), JSON.stringify(bad));
+    expect(await agbom(["declare", "m2", "--from-agbom", join(dir, "bad.acs.json"), "--reason", "x"], dir)).toBe(2);
   });
 });

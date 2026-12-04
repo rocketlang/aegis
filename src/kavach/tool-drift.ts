@@ -16,12 +16,18 @@
 // @rule:KAV-107 a snapshot is an ACS AgBOM v0.1.0 document; agbom_hash = SHA-256 of its JCS form without
 //               the hash
 // @rule:KAV-108 the gate reads tool NAMES only, never a tool's input or output; it fails open and says so
+// @rule:KAV-109 a declaration made from a compiled AgBOM pins each tool's version (the hash of its definition);
+//               a pinned tool stays declared only while the compiled AgBOM still holds it at that version. When
+//               it changes or is removed, THAT tool alone falls back to undeclared (KAV-104); the others stand.
+//               An approval lapses per tool, on what changed, not on any change to the document.
+// @rule:KAV-110 when the compiled AgBOM a pin points at cannot be read, or its hash does not hold, the pin
+//               cannot be checked: the tool is treated as undeclared and the reason says so (never assumed)
 //
 // WHAT THIS IS NOT: it sees only calls the harness sends to the hook (its matcher decides which). A tool
 // reached some other way (a shell-out, a script) is not in this inventory: the kernel layer sees that, not
 // this. Declared means a person named it; it does not mean the tool is safe or does what it says.
 
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync, chmodSync } from "fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync, chmodSync, statSync } from "fs";
 import { join } from "path";
 import { createHash } from "crypto";
 
@@ -32,8 +38,15 @@ export interface Declared {
   schema: "aegis-agbom-declared-v1";
   // server name (the middle of mcp__<server>__<tool>) -> the tools a person declared, or ["*"] for every tool it lists
   // endpoint and version are what the person states; the hook never sees them, so a snapshot says "unstated"
-  servers: Record<string, { tools: string[]; declared_by: string; at: string; reason: string; endpoint?: string; version?: string }>;
+  servers: Record<string, DeclaredServer>;
 }
+export interface DeclaredServer {
+  tools: string[]; declared_by: string; at: string; reason: string; endpoint?: string; version?: string;
+  // KAV-109: set when declared --from-agbom. pins = tool -> version; agbom = the compiled file they came from
+  pins?: Record<string, string>; agbom?: string; agbom_hash?: string;
+}
+/** Reads a compiled AgBOM; null when it cannot be read or parsed. Injected so the pure judge stays testable. */
+export type AgbomReader = (path: string) => { components?: { id: string; type: string; version?: string }[]; agbom_hash?: string } | null;
 
 // ACS requires a version (tools, servers) and an endpoint (servers). The hook sees neither: it says so rather
 // than invent one (FP-018: null over a made-up value).
@@ -47,6 +60,9 @@ export interface SeenTool {
   approved_at?: string;
   approved_on_hash?: string;
   warned?: boolean;
+  warned_reason?: string;
+  asked_reason?: string;
+  approved_reason?: string;
 }
 export interface SessionState { session: string; tools: Record<string, SeenTool>; last_chain: string }
 
@@ -58,12 +74,43 @@ export function parseMcpName(name: string): { server: string; tool: string } | n
   return m ? { server: m[1], tool: m[2] } : null;
 }
 
-export function isDeclared(name: string, d: Declared): boolean {
+export interface Status { declared: boolean; rule: string; reason: string }
+
+/** Is `name` declared right now? Pinned tools are checked against their compiled AgBOM (KAV-109/110). */
+export function declaredStatus(name: string, d: Declared, read: AgbomReader = readAgbomFile): Status {
   const p = parseMcpName(name);
-  if (!p) return true; // harness tools are part of the harness, not discovered at runtime
+  if (!p) return { declared: true, rule: "", reason: "harness tool" }; // part of the harness, not discovered at runtime
   const s = d.servers[p.server];
-  return !!s && (s.tools.includes("*") || s.tools.includes(p.tool));
+  const out = `${p.tool} (server ${p.server}) is not in the declared tool inventory`;
+  if (!s || !(s.tools.includes("*") || s.tools.includes(p.tool))) return { declared: false, rule: "KAV-104", reason: out };
+  const pin = s.pins?.[p.tool];
+  if (pin === undefined) return { declared: true, rule: "", reason: "declared" };
+  const doc = s.agbom ? read(s.agbom) : null;
+  if (!doc || !Array.isArray(doc.components) || !agbomHashHolds(doc)) {
+    return { declared: false, rule: "KAV-110", reason: `${p.tool} (server ${p.server}) is pinned, but its compiled AgBOM ${s.agbom ?? "(none recorded)"} could not be read or its hash does not hold: the pin cannot be checked` };
+  }
+  const c = doc.components.find((x) => x.type === "tool" && x.id === p.tool);
+  if (!c) return { declared: false, rule: "KAV-109", reason: `${p.tool} (server ${p.server}) was declared at ${pin} and is no longer in the compiled inventory` };
+  if (c.version !== pin) return { declared: false, rule: "KAV-109", reason: `${p.tool} (server ${p.server}) changed since it was declared: ${pin} -> ${c.version}` };
+  return { declared: true, rule: "", reason: `declared at ${pin}` };
 }
+export const isDeclared = (name: string, d: Declared, read: AgbomReader = readAgbomFile): boolean => declaredStatus(name, d, read).declared;
+
+/** ACS: agbom_hash = SHA-256 of the JCS form without agbom_hash. */
+export function agbomHashHolds(doc: Record<string, unknown>): boolean {
+  const { agbom_hash, ...rest } = doc as Record<string, unknown>;
+  try { return typeof agbom_hash === "string" && agbom_hash === sha256(jcs(rest)); } catch { return false; }
+}
+const agbomCache = new Map<string, ReturnType<AgbomReader>>();
+export const readAgbomFile: AgbomReader = (path) => {
+  let key = path;
+  try { const st = statSync(path); key = `${path}|${st.mtimeMs}|${st.size}`; } catch { return null; }
+  if (agbomCache.has(key)) return agbomCache.get(key)!;
+  let doc: ReturnType<AgbomReader> = null;
+  try { doc = JSON.parse(readFileSync(path, "utf-8")); } catch { doc = null; }
+  agbomCache.set(key, doc);
+  return doc;
+};
 
 /** RFC 8785 (JCS) for the values we write: objects, arrays, strings, integers, booleans, null. */
 export function jcs(v: unknown): string {
@@ -101,30 +148,33 @@ export function snapshot(state: SessionState, d: Declared, at: string, agent = {
 export interface Judged { decision: DriftDecision; rule: string; reason: string; first_use: boolean; warn: boolean }
 
 /** Pure: what to do with a PreToolUse call to `name`. Changes `state` (first use, asked). */
-export function judgePre(name: string, state: SessionState, d: Declared, mode: DriftMode, now: string, currentHash: string): Judged {
-  const declared = isDeclared(name, d);
+export function judgePre(name: string, state: SessionState, d: Declared, mode: DriftMode, now: string, currentHash: string, read: AgbomReader = readAgbomFile): Judged {
+  const st = declaredStatus(name, d, read);
+  const declared = st.declared;
   let seen = state.tools[name];
   const first_use = !seen;
   if (!seen) seen = state.tools[name] = { first_at: now, declared };
   seen.declared = declared;
   if (declared) return { decision: "ALLOW", rule: first_use ? "KAV-103" : "", reason: "declared", first_use, warn: false };
-  if (seen.approved_at) return { decision: "ALLOW", rule: "KAV-106", reason: `approved in this session at ${seen.approved_at}`, first_use, warn: false };
-  const p = parseMcpName(name)!;
-  const reason = `${p.tool} (server ${p.server}) is not in the declared tool inventory`;
+  // KAV-106 + KAV-109: an approval covers what was asked about; if the tool has changed again since, it lapses
+  if (seen.approved_at && (seen.approved_reason === undefined || seen.approved_reason === st.reason)) return { decision: "ALLOW", rule: "KAV-106", reason: `approved in this session at ${seen.approved_at}`, first_use, warn: false };
+  const reason = st.reason;
   if (mode === "enforce") {
-    seen.asked_at = now; seen.asked_on_hash = currentHash;
-    return { decision: "ASK", rule: "KAV-104", reason, first_use, warn: false };
+    seen.asked_at = now; seen.asked_on_hash = currentHash; seen.asked_reason = reason;
+    delete seen.approved_at;
+    return { decision: "ASK", rule: st.rule, reason, first_use, warn: false };
   }
-  const warn = !seen.warned;
-  seen.warned = true;
-  return { decision: "ALLOW_UNDECLARED", rule: "KAV-104", reason, first_use, warn };
+  // warn once per reason: a tool that was declared earlier in the session and has since changed warns again
+  const warn = seen.warned_reason !== reason;
+  seen.warned = true; seen.warned_reason = reason;
+  return { decision: "ALLOW_UNDECLARED", rule: st.rule, reason, first_use, warn };
 }
 
 /** PostToolUse: the call ran. If it was asked, the person said yes: record the approval (KAV-106). */
 export function judgePost(name: string, state: SessionState, now: string): boolean {
   const seen = state.tools[name];
   if (!seen || seen.declared || seen.approved_at || !seen.asked_at) return false;
-  seen.approved_at = now; seen.approved_on_hash = seen.asked_on_hash;
+  seen.approved_at = now; seen.approved_on_hash = seen.asked_on_hash; seen.approved_reason = seen.asked_reason;
   return true;
 }
 

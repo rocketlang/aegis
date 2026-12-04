@@ -50,17 +50,17 @@ export default async function checkToolDrift(_args: string[], io: DriftIO = { di
 
     const before = snapshot(state, declared, at).agbom_hash as string;
     const j = judgePre(name, state, declared, mode, at, before);
-    if (j.first_use || j.decision === "ASK") {
+    if (j.first_use || j.decision === "ASK" || j.warn) {
       const after = snapshot(state, declared, at).agbom_hash as string;
-      recordChange(io.dir, state, { tool: name, decision: j.decision, rule: j.rule || "KAV-103", declared: state.tools[name].declared, snapshot_hash: after, at });
+      recordChange(io.dir, state, { tool: name, decision: j.decision, rule: j.rule || "KAV-103", declared: state.tools[name].declared, snapshot_hash: after, at, ...(j.decision !== "ALLOW" ? { note: j.reason } : {}) });
     }
     saveSession(io.dir, state);
 
     if (j.decision === "ASK") {
       io.out(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "ask",
-        permissionDecisionReason: `AEGIS tool drift (KAV-104): ${j.reason}. Approve to let it run for this session only; declare it for good with \`aegis agbom declare\` in your own terminal.` } }) + "\n");
+        permissionDecisionReason: `AEGIS tool drift (${j.rule}): ${j.reason}. Approve to let it run for this session only; declare it for good with \`aegis agbom declare\` in your own terminal.` } }) + "\n");
     } else if (j.warn) {
-      io.err(`[TOOL-DRIFT] KAV-104 monitor: ${j.reason}. It ran and was recorded (aegis agbom show).\n`);
+      io.err(`[TOOL-DRIFT] ${j.rule} monitor: ${j.reason}. It ran and was recorded (aegis agbom show).\n`);
     }
     return 0;
   } catch (e) {
