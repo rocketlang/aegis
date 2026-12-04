@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Tool drift gate (`aegis check-tool-drift`, KAV-103..108).** A hook for PreToolUse and PostToolUse (matcher `mcp__.*`) that keeps each session's MCP tool inventory and judges a tool that is not in the declared inventory. The first use of a tool in a session is an `agbom/changed` event, chained to the one before it (`~/.aegis/agbom/events.jsonl`). `kavach.tool_drift`: `monitor` (default: the call runs, recorded, one warning per tool per session), `enforce` (the call comes back as the harness's own permission prompt, ASK; a yes holds for that tool in that session only and records the snapshot hash it was given on), or `off`. Reads tool names only, never inputs or outputs. Fails open and says so. Harness tools (Bash, Read, ...) are not judged. Not seen: a tool reached another way (a shell-out, a script), and any call the hook's matcher does not send.
+- **`aegis agbom`.** `show` prints the session's tool inventory as an OWASP ACS AgBOM v0.1.0 document (validates against the v0.1.0 schema; `agbom_hash` = SHA-256 of the RFC 8785 form without the hash; a version or endpoint the hook cannot see is written `unstated`, never guessed). `events` lists the changes and checks the chain (exit 1 when a line was changed or lost). `declared` shows the declared inventory. `declare <server> (--all | --tools a,b) --reason ... [--endpoint] [--version]` is a person's act: the shield refuses it as a tool call (KAV-105). `undeclare` is open to anyone.
+
 ## [2.30.0] — 2026-11-15
 
 ### Added

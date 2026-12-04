@@ -130,6 +130,10 @@ async function main() {
       return (await import("./commands/touched")).default(args);
     case "skill-reach":
       return (await import("./commands/skill-reach")).default(args);
+    case "check-tool-drift":
+      return process.exit(await (await import("./commands/check-tool-drift")).default(args));
+    case "agbom":
+      return process.exit(await (await import("./commands/agbom")).default(args));
     case "ci-audit":
       return (await import("./commands/ci-audit")).default(args);
     case "rehearse-chain":
@@ -171,6 +175,9 @@ Commands:
   approve-destructive [code]  A PERSON approves one refused destructive command, once (no code: list)
   ledger-pin --from <key>     AS ROOT: pin the ledger authority's public key for every gate on this box
   skill-reach [--since 48h]   Observe: each skill's tool calls against its SKILL.needs.json (exit 1 = OUTSIDE)
+  check-tool-drift            Hook (Pre+PostToolUse, matcher mcp__.*): tool inventory drift, KAV-103..108; kavach.tool_drift off|monitor|enforce
+  agbom show|events|declared  The session's tool inventory (ACS AgBOM v0.1.0), its chained events, the declared inventory
+  agbom declare <server> ...  A PERSON declares an MCP server's tools (refused as a tool call, KAV-105)
   rules status                Compare the installed destructive rules with this package's (exit 1 = differs)
   rules update [--dry]        A PERSON brings the installed rules up to this package's; their own are kept
   check-anumati       Hook: permissive layer — may the PLANT obey, in its current state? (exit 0=ok, 2=refuse)

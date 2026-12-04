@@ -429,6 +429,25 @@ export function bashFileVerdict(command: string, rules: ShieldRules, ctx?: PathC
     };
   }
 
+  // @rule:KAV-105 — declaring the tool inventory is a person's act. As a tool call it would let an agent
+  // declare the very tool the drift gate would ask about. `agbom show|events|declared|undeclare` read or
+  // take away, and are not refused.
+  const agbomDeclare = cmds.some((c) => {
+    if (SHOWS_ONLY.has(c.verb)) return false;
+    const words = [c.verb, ...c.args];
+    const at = words.indexOf("agbom");
+    if (at < 0 || words[at + 1] !== "declare") return false;
+    return words.slice(0, at).some((w) => w === "aegis" || /(?:^|\/)aegis(?:\/src\/cli\/index\.ts)?$|\/cli\/index\.ts$/.test(w));
+  });
+  if (agbomDeclare) {
+    return {
+      verdict: "QUARANTINE",
+      rule_id: "KAV-105",
+      reason: "`aegis agbom declare` is run by a person in their own terminal, not through a tool call — an agent may not declare the tools the drift gate asks about",
+      category: "persistence",
+    };
+  }
+
   // /etc/passwd is world-readable and read by ordinary administration; the Read-tool rule
   // keeps it, the shell rule does not.
   const credRules = rules.credential_paths.filter((r) => r !== "/etc/passwd");
