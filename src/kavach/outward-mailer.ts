@@ -34,6 +34,15 @@ export function mailerUrl(portsPath = PORTS_JSON): string {
   return `http://127.0.0.1:${port}`;
 }
 
+/** The mailer's caller token (ankr-mailer, 7 Dec 2026): the send guard proves it is the caller. The file is
+ *  outside this repo; AEGIS_MAILER_TOKEN_FILE overrides the path. No file: no header (the mailer decides). */
+export function sendTokenHeader(file = process.env.AEGIS_MAILER_TOKEN_FILE ?? "/root/.ankr/secrets/mailer-send.token"): Record<string, string> {
+  try {
+    const t = readFileSync(file, "utf8").trim();
+    return t ? { "x-ankr-send-token": t } : {};
+  } catch { return {}; }
+}
+
 export function mailerEffector(url: string, fetchImpl: typeof fetch = fetch): Effector<SendHandoff> {
   return {
     name: "ankr-mailer",
@@ -50,7 +59,7 @@ export function mailerEffector(url: string, fetchImpl: typeof fetch = fetch): Ef
         });
         const r = await fetchImpl(`${url}/send`, {
           method: "POST",
-          headers: { "content-type": "application/json" },
+          headers: { "content-type": "application/json", ...sendTokenHeader() },
           body: JSON.stringify({
             to: h.to.length === 1 ? h.to[0] : h.to, subject: h.subject, text: h.body, account: h.from, noSignature: true,
             ...(attachments.length ? { attachments } : {}),

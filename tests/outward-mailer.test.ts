@@ -273,3 +273,32 @@ describe("aegis outward-send, end to end against the fake mailer", () => {
     expect(got.length).toBe(0);
   });
 });
+
+describe("mailer caller token (7 Dec 2026)", () => {
+  const { sendTokenHeader } = require("../src/kavach/outward-mailer");
+  it("sends the token from the file as x-ankr-send-token", () => {
+    const f = join(BASE, "send.token");
+    writeFileSync(f, "abc123\n");
+    expect(sendTokenHeader(f)).toEqual({ "x-ankr-send-token": "abc123" });
+  });
+  it("sends no header when the file is missing or empty", () => {
+    expect(sendTokenHeader(join(BASE, "nope.token"))).toEqual({});
+    const e = join(BASE, "empty.token");
+    writeFileSync(e, "  \n");
+    expect(sendTokenHeader(e)).toEqual({});
+  });
+  it("the effector puts the header on the request", async () => {
+    const f = join(BASE, "eff.token");
+    writeFileSync(f, "tok-42");
+    process.env.AEGIS_MAILER_TOKEN_FILE = f;
+    let seen: Record<string, string> = {};
+    const fake = (async (_u: string, init: any) => {
+      seen = init.headers;
+      return new Response(JSON.stringify({ ok: true, messageId: "<m@x>" }), { status: 200 });
+    }) as unknown as typeof fetch;
+    try {
+      await mailerEffector("http://fake", fake).deliver({ to: ["a@b"], cc: [], bcc: [], subject: "s", body: "b", from: "captain" } as any);
+      expect(seen["x-ankr-send-token"]).toBe("tok-42");
+    } finally { delete process.env.AEGIS_MAILER_TOKEN_FILE; }
+  });
+});
