@@ -113,6 +113,45 @@ describe("ANU-I-012 — send", () => {
       expect(judge(mail(), ctx({ mandates: [old, withFiles] })).mandate_id).toBe("send-old");
     });
   });
+  // Seen 8 Dec 2026: two grants admitted the file; the first had spent its daily cap and was picked anyway.
+  describe("among equal matches, a grant whose daily cap still has room is preferred", () => {
+    const OUT = mkdtempSync(join(HOME, "outbox2-"));
+    const f = join(OUT, "resume.pdf"); writeFileSync(f, "resume");
+    const att = [{ path: f, sha256: createHash("sha256").update("resume").digest("hex") }];
+    const sent = (n: number): Entry[] => Array.from({ length: n }, (_, i) => ({
+      ts: new Date(NOW.getTime() - (i + 1) * 60_000).toISOString(), event: "executed", kind: "send", session: "s1",
+      proposal_hash: `h${i}`, mandate_id: "send-x", budget_key: "lane:mari8x", units: 1, clean: true,
+    }) as Entry);
+    const spent = mandate({ attach_from: [OUT], per_lane_per_day: 3 }, { id: "send-spent" });
+    const roomy = mandate({ attach_from: [OUT], per_lane_per_day: 5 }, { id: "send-roomy" });
+    it("spent grant first, roomy grant second: PERMIT under the roomy grant", () => {
+      const d = judge(mail({ attachments: att }), ctx({ mandates: [spent, roomy], ledger: sent(3) }));
+      expect(d.verdict).toBe("PERMIT");
+      expect(d.mandate_id).toBe("send-roomy");
+    });
+    it("same without files: PERMIT under the roomy grant", () => {
+      const d = judge(mail(), ctx({ mandates: [spent, roomy], ledger: sent(3) }));
+      expect(d.verdict).toBe("PERMIT");
+      expect(d.mandate_id).toBe("send-roomy");
+    });
+    it("every grant spent: still REFUSE on ANU-015 (a preference, never a widening)", () => {
+      const d = judge(mail({ attachments: att }), ctx({ mandates: [spent, roomy], ledger: sent(5) }));
+      expect(d.verdict).toBe("REFUSE");
+      expect(ids(d)).toContain("ANU-015");
+    });
+    it("a roomy grant that does not cover the recipient never beats a spent one that does", () => {
+      const other = mandate({ recipients: ["someone@else.example"], per_lane_per_day: 50, ask_on_new_recipient: true }, { id: "send-other" });
+      const d = judge(mail(), ctx({ mandates: [spent, other], ledger: sent(3) }));
+      expect(d.mandate_id).toBe("send-spent");
+      expect(ids(d)).toContain("ANU-015");
+    });
+    it("a roomy grant that does not admit the file never beats a spent one that does", () => {
+      const noFiles = mandate({ per_lane_per_day: 50 }, { id: "send-nofiles" });
+      const d = judge(mail({ attachments: att }), ctx({ mandates: [spent, noFiles], ledger: sent(3) }));
+      expect(d.mandate_id).toBe("send-spent");
+      expect(d.verdict).toBe("REFUSE");
+    });
+  });
 });
 
 describe("ANU-014 — declared claims carry a source", () => {

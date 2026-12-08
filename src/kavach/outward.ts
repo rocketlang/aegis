@@ -62,7 +62,10 @@ export interface OutwardPlugin<P, L, H> {
   /** Shape checks on the mandate limits; null = malformed, which refuses. */
   parseLimits(raw: unknown): L | null;
   /** Which live mandate covers this proposal, if any. */
-  pick?(p: P, mandates: OutwardMandate<L>[]): OutwardMandate<L> | null;
+  /** `roomy(m)` says whether m's budget (ANU-015) still has room for this act. A preference only: the
+   *  chosen mandate is still judged by every rule, so a plug-in may use it to order equal matches, never
+   *  to take a worse match over a better one. */
+  pick?(p: P, mandates: OutwardMandate<L>[], roomy?: (m: OutwardMandate<L>) => boolean): OutwardMandate<L> | null;
   permissives: OutwardPermissive<P, L>[];
   /** Claims that need a source (ANU-014). */
   claims?(p: P): Claim[];
@@ -195,7 +198,17 @@ export function judgeOutward<P, L, H>(plugin: OutwardPlugin<P, L, H>, proposal: 
     const l = safe(() => plugin.parseLimits(m.limits));
     if (l) parsed.push({ ...m, limits: l });
   }
-  try { mandate = plugin.pick ? plugin.pick(proposal, parsed) : (parsed[0] ?? null); } catch { mandate = null; }
+  // Seen 8 Dec 2026: two grants admitted the same mail; the first had spent its daily cap and was
+  // picked anyway, so the act was refused while a newer grant with room would have permitted it.
+  // roomy() lets the plug-in prefer, among equal matches, a mandate whose budget still has room.
+  const roomy = (m: OutwardMandate<L>): boolean => {
+    try {
+      const b = plugin.budget?.(proposal, m.limits);
+      if (!b) return true;
+      return budgetUsed(ctx.ledger, plugin.kind, b.key, ctx.now.getTime() - b.period_ms, hash) + b.units <= b.cap;
+    } catch { return false; }
+  };
+  try { mandate = plugin.pick ? plugin.pick(proposal, parsed, roomy) : (parsed[0] ?? null); } catch { mandate = null; }
   if (!mandate) {
     const why = live.length === 0 ? `no live ${plugin.kind} mandate` : parsed.length === 0 ? `every live ${plugin.kind} mandate is malformed` : `no live ${plugin.kind} mandate covers this proposal`;
     consent(`A live ${plugin.kind} mandate covers this act`, why, "outward-mandates.json");

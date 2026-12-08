@@ -103,7 +103,7 @@ export const sendPlugin: OutwardPlugin<SendProposal, SendLimits, SendHandoff> = 
     };
   },
 
-  pick(p, mandates: OutwardMandate<SendLimits>[]) {
+  pick(p, mandates: OutwardMandate<SendLimits>[], roomy?: (m: OutwardMandate<SendLimits>) => boolean) {
     // Several mandates may name one identity: one per lane, or several in one lane (a standing
     // founder-only mandate beside a batch, seen 23 Oct 2026). Take, among those whose lanes cover
     // this lane, the one that lists EVERY recipient; failing that, one that asks the person about
@@ -121,7 +121,14 @@ export const sendPlugin: OutwardPlugin<SendProposal, SendLimits, SendHandoff> = 
     const admits = (m: OutwardMandate<SendLimits>) => !!m.limits.attach_from?.length
       && files.every((a) => { try { return attachmentProblem(a, m.limits.attach_from!) === null; } catch { return false; } });
     const covering = inLane.filter(covers);
-    return (files.length ? covering.find(admits) : undefined) ?? covering[0]
+    // Among equal matches, one whose daily cap still has room (seen 8 Dec 2026: the first admitting grant
+    // had spent its cap and refused a mail a newer grant allowed). Only reorders grants that cover every
+    // recipient: a spent grant that matches better still beats a roomy one that matches worse, and is then
+    // refused on ANU-015. When no covering grant admits the files, the fallback is the first covering grant
+    // with room (no longer simply the first); the attachment rule refuses on it just the same.
+    const room = (m: OutwardMandate<SendLimits>) => { try { return roomy ? roomy(m) : true; } catch { return false; } };
+    return (files.length ? (covering.find((m) => admits(m) && room(m)) ?? covering.find(admits)) : undefined)
+      ?? covering.find(room) ?? covering[0]
       ?? inLane.find((m) => m.limits.ask_on_new_recipient) ?? inLane[0] ?? mine[0] ?? null;
   },
 
