@@ -7,8 +7,9 @@
   "status": "active",
   "version": "0.1.0",
   "trust_mask": 1,
+  "trust_mask_source": "declared",
   "trust_mask_schema": "ankr-trust-32bit-v1",
-  "k_mask": 31,
+  "k_mask": 0,
   "k_mask_schema": "ankr-prajna-8bit-v1",
   "claw_mask": 0,
   "claw_mask_schema": "claw-design-16bit-v1",
@@ -45,7 +46,10 @@
   "emits": [
     "AegisSenseEvent (via configured SenseTransport)"
   ],
-  "depends_on": [],
+  "depends_on": [
+    "aegis",
+    "aegis-haiku-arm"
+  ],
   "forja_version": "2.0",
   "forja_state_path": null,
   "forja_trust_path": null,

@@ -150,7 +150,9 @@
     "ankr-emailer",
     "ankr-inbox:4390",
     "aegis-guard",
-    "stackdomain"
+    "stackdomain",
+    "granthx",
+    "aegis-haiku-arm"
   ],
   "forja_version": "2.0",
   "forja_state": "/api/v2/forja/state",
@@ -2058,5 +2060,1497 @@
     },
     "composed_from": "fleet-maturity",
     "run": "2026-07-07"
+  },
+  "mcp_registry": {
+    "schema": "mcp-forge-registry-v1",
+    "service": "ankr-aegis",
+    "source": "slug_registry (rest-forge-registry-v1) + widget_registry wires",
+    "req_mask": 1291807967,
+    "trust_mask": 255,
+    "counts": {
+      "tools": 43,
+      "wired_reads": 0
+    },
+    "golden": {
+      "pass": true,
+      "missing": 0,
+      "extra": 0
+    },
+    "tools": {
+      "ankr-aegis__launch_any_agent_under_linux_seccomp-bpf_kernel_governance__kavachos_run_": {
+        "slug": "launch any agent under linux seccomp-bpf kernel governance (kavachos run)",
+        "verb": "can_read",
+        "description": "[can_read] launch any agent under linux seccomp-bpf kernel governance (kavachos run) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 0,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__generate_deterministic_seccomp_profile_from_trust-mask___domain_in___100ms__kos-010_": {
+        "slug": "generate deterministic seccomp profile from trust-mask + domain in < 100ms (kos-010)",
+        "verb": "can_read",
+        "description": "[can_read] generate deterministic seccomp profile from trust-mask + domain in < 100ms (kos-010) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 1,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__generate_domain-tuned_falco_runtime_monitoring_rules__maritime__freight__general_": {
+        "slug": "generate domain-tuned falco runtime monitoring rules (maritime, freight, general)",
+        "verb": "can_read",
+        "description": "[can_read] generate domain-tuned falco runtime monitoring rules (maritime, freight, general) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 2,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__seal_every_falco_violation_event_with_pramana_sha-256_receipt_chain__kos-005_": {
+        "slug": "seal every falco violation event with pramana sha-256 receipt chain (kos-005)",
+        "verb": "can_read",
+        "description": "[can_read] seal every falco violation event with pramana sha-256 receipt chain (kos-005) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 3,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__audit_session_profile_hash_for_drift___kernel_enforcement_evidence_for_eu_ai_act_art__14": {
+        "slug": "audit session profile hash for drift — kernel enforcement evidence for eu ai act art. 14",
+        "verb": "can_read",
+        "description": "[can_read] audit session profile hash for drift — kernel enforcement evidence for eu ai act art. 14 on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 4,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__intercept_every_claude_code_tool_call_before_execution__pre-tool-use_hook_": {
+        "slug": "intercept every claude code tool call before execution (pre-tool-use hook)",
+        "verb": "can_read",
+        "description": "[can_read] intercept every claude code tool call before execution (pre-tool-use hook) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 5,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__enforce_per-agent_budget_caps_with_cost_attribution_tree": {
+        "slug": "enforce per-agent budget caps with cost attribution tree",
+        "verb": "can_read",
+        "description": "[can_read] enforce per-agent budget caps with cost attribution tree on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 6,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__block_destructive_commands__drop__truncate__rm_-rf__prisma_migrate_reset_": {
+        "slug": "block destructive commands (drop, truncate, rm -rf, prisma migrate reset)",
+        "verb": "can_read",
+        "description": "[can_read] block destructive commands (drop, truncate, rm -rf, prisma migrate reset) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 7,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__show_live_spend_dashboard_at_port_4850__v1_frontend___budget___sessions___alerts_": {
+        "slug": "show live spend dashboard at port 4850 (v1 frontend — budget + sessions + alerts)",
+        "verb": "can_read",
+        "description": "[can_read] show live spend dashboard at port 4850 (v1 frontend — budget + sessions + alerts) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 8,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__detect_prompt_injection_and_sockpuppet_attacks__lakshman-rekha__ca-006_": {
+        "slug": "detect prompt injection and sockpuppet attacks (lakshman-rekha, ca-006)",
+        "verb": "can_read",
+        "description": "[can_read] detect prompt injection and sockpuppet attacks (lakshman-rekha, ca-006) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 9,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__validate_hanuman-g_delegation_chain_at_every_agent_spawn__7_axes_": {
+        "slug": "validate hanuman-g delegation chain at every agent spawn (7 axes)",
+        "verb": "can_read",
+        "description": "[can_read] validate hanuman-g delegation chain at every agent spawn (7 axes) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 10,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__enforce_per-agent_sandbox_policy__tool_allowlist__path_scope__db_scope__bash_allowlist_": {
+        "slug": "enforce per-agent sandbox policy (tool allowlist, path scope, db scope, bash allowlist)",
+        "verb": "can_read",
+        "description": "[can_read] enforce per-agent sandbox policy (tool allowlist, path scope, db scope, bash allowlist) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 11,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__quarantine_rogue_agents__freeze_session__preserve_evidence__human-in-loop_release_": {
+        "slug": "quarantine rogue agents (freeze session, preserve evidence, human-in-loop release)",
+        "verb": "can_act",
+        "description": "[can_act] quarantine rogue agents (freeze session, preserve evidence, human-in-loop release) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": false,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 12,
+          "risk": "high",
+          "reversibility": "unknown",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__detect_and_resolve_zombie_agents__dead_process___running_state_": {
+        "slug": "detect and resolve zombie agents (dead process + running state)",
+        "verb": "can_read",
+        "description": "[can_read] detect and resolve zombie agents (dead process + running state) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 13,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__write_resume_manifests_for_force-closed_agents": {
+        "slug": "write resume manifests for force-closed agents",
+        "verb": "can_act",
+        "description": "[can_act] write resume manifests for force-closed agents on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": false,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 14,
+          "risk": "high",
+          "reversibility": "unknown",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__intercept_dangerous_actions__plain-english_whats-app_email_notification_before_execution": {
+        "slug": "intercept dangerous actions: plain-english whats-app/email notification before execution",
+        "verb": "can_read",
+        "description": "[can_read] intercept dangerous actions: plain-english whats-app/email notification before execution on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 15,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__assess_blast_radius_of_dangerous_actions__which_services_would_break_downstream_": {
+        "slug": "assess blast radius of dangerous actions (which services would break downstream)",
+        "verb": "can_read",
+        "description": "[can_read] assess blast radius of dangerous actions (which services would break downstream) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 16,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__require_dual-control_approval_for_dan-4_irreversible_actions": {
+        "slug": "require dual-control approval for dan-4 irreversible actions",
+        "verb": "can_read",
+        "description": "[can_read] require dual-control approval for dan-4 irreversible actions on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 17,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__run_automated_weekly_restore_drills_to_verify_backup_integrity": {
+        "slug": "run automated weekly restore drills to verify backup integrity",
+        "verb": "can_read",
+        "description": "[can_read] run automated weekly restore drills to verify backup integrity on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 18,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__provide_one-command_panic_button_to_freeze_all_running_agent_sessions": {
+        "slug": "provide one-command panic button to freeze all running agent sessions",
+        "verb": "can_read",
+        "description": "[can_read] provide one-command panic button to freeze all running agent sessions on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 19,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__display_real-time_traffic-light_observability_dashboard_for_non-technical_operators": {
+        "slug": "display real-time traffic-light observability dashboard for non-technical operators",
+        "verb": "can_read",
+        "description": "[can_read] display real-time traffic-light observability dashboard for non-technical operators on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 20,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__authorize_inter-service_capability_calls_via_bit-mask-os_mask_intersection_in___10ms__bmos-authorize_": {
+        "slug": "authorize inter-service capability calls via bit-mask-os mask intersection in < 10ms (bmos-authorize)",
+        "verb": "can_read",
+        "description": "[can_read] authorize inter-service capability calls via bit-mask-os mask intersection in < 10ms (bmos-authorize) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 21,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__inherit_agent_capabilities_from_parent_agent_via_genetic_bitmask_propagation": {
+        "slug": "inherit agent capabilities from parent agent via genetic bitmask propagation",
+        "verb": "can_read",
+        "description": "[can_read] inherit agent capabilities from parent agent via genetic bitmask propagation on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 22,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__verify_genetic_lineage___confirm_child_agent_trust-mask_is_valid_subset_of_parent": {
+        "slug": "verify genetic lineage — confirm child agent trust-mask is valid subset of parent",
+        "verb": "can_read",
+        "description": "[can_read] verify genetic lineage — confirm child agent trust-mask is valid subset of parent on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 23,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__capture_pre-session_service_baseline__k-mask__trust-mask__req-mask__at_session_start__sor-t-101_": {
+        "slug": "capture pre-session service baseline (k-mask, trust-mask, req-mask) at session start (sor-t-101)",
+        "verb": "can_read",
+        "description": "[can_read] capture pre-session service baseline (k-mask, trust-mask, req-mask) at session start (sor-t-101) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 24,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__probe_service_k-mask_for_overclaims_and_can-do_drift_against_services_json__sor-t-202__sor-t-203_": {
+        "slug": "probe service k-mask for overclaims and can-do drift against services.json (sor-t-202, sor-t-203)",
+        "verb": "can_read",
+        "description": "[can_read] probe service k-mask for overclaims and can-do drift against services.json (sor-t-202, sor-t-203) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 25,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__generate_and_surface_5-8_line_health_brief_per_session_via_latest_brief_md_symlink__sor-t-301_": {
+        "slug": "generate and surface 5-8 line health brief per session via latest.brief.md symlink (sor-t-301)",
+        "verb": "can_read",
+        "description": "[can_read] generate and surface 5-8 line health brief per session via latest.brief.md symlink (sor-t-301) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 26,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__issue_sealed_agent_session_envelope__ase__with_sha-256_sealed-hash_at_agent_birth__ase-001_": {
+        "slug": "issue sealed agent session envelope (ase) with sha-256 sealed-hash at agent birth (ase-001)",
+        "verb": "can_read",
+        "description": "[can_read] issue sealed agent session envelope (ase) with sha-256 sealed-hash at agent birth (ase-001) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 27,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__verify_envelope_integrity___detect_mid-session_tamper_via_sealed-hash_recomputation__ase-002_": {
+        "slug": "verify envelope integrity — detect mid-session tamper via sealed-hash recomputation (ase-002)",
+        "verb": "can_read",
+        "description": "[can_read] verify envelope integrity — detect mid-session tamper via sealed-hash recomputation (ase-002) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 28,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__enforce_declared-caps_at_gate_ts_before_capability_registry_check__ase-014_": {
+        "slug": "enforce declared-caps at gate.ts before capability registry check (ase-014)",
+        "verb": "can_read",
+        "description": "[can_read] enforce declared-caps at gate.ts before capability registry check (ase-014) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 29,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__enforce_vertical_and_child_perm-mask_inheritance_at_spawn__ase-005__kav-065_": {
+        "slug": "enforce vertical and child perm-mask inheritance at spawn (ase-005, kav-065)",
+        "verb": "can_read",
+        "description": "[can_read] enforce vertical and child perm-mask inheritance at spawn (ase-005, kav-065) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 30,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__enforce_ai_proxy_budget_gate___429_on_budget-remaining_0__ase-011_": {
+        "slug": "enforce ai proxy budget gate — 429 on budget-remaining=0 (ase-011)",
+        "verb": "can_read",
+        "description": "[can_read] enforce ai proxy budget gate — 429 on budget-remaining=0 (ase-011) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 31,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__emit_kavach_budget_threshold-warning_with_envelope-session-id_at_80__budget__ase-yk-007_": {
+        "slug": "emit kavach.budget.threshold-warning with envelope-session-id at 80% budget (ase-yk-007)",
+        "verb": "can_act",
+        "description": "[can_act] emit kavach.budget.threshold-warning with envelope-session-id at 80% budget (ase-yk-007) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": false,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 32,
+          "risk": "high",
+          "reversibility": "unknown",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__write_full_session_audit_record_at_close___drift-set__declared_vs_actual__ase-010_": {
+        "slug": "write full session audit record at close — drift-set, declared vs actual (ase-010)",
+        "verb": "can_read",
+        "description": "[can_read] write full session audit record at close — drift-set, declared vs actual (ase-010) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 33,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__issue_child_envelopes_with_parent-session-id_in_sealed-hash___delegation_chain__ase-008_": {
+        "slug": "issue child envelopes with parent-session-id in sealed-hash — delegation chain (ase-008)",
+        "verb": "can_read",
+        "description": "[can_read] issue child envelopes with parent-session-id in sealed-hash — delegation chain (ase-008) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 34,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__render__rocketlang___package_inventory_from_consumer_s_node-modules_at__suite__acc-012_": {
+        "slug": "render @rocketlang/* package inventory from consumer's node-modules at /suite (acc-012)",
+        "verb": "can_read",
+        "description": "[can_read] render @rocketlang/* package inventory from consumer's node-modules at /suite (acc-012) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 35,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__render_single-page_acc_grid_with_6_primitive_zones_at__control-center__all_visible_simultaneously__acc-001_": {
+        "slug": "render single-page acc grid with 6 primitive zones at /control-center, all visible simultaneously (acc-001)",
+        "verb": "can_read",
+        "description": "[can_read] render single-page acc grid with 6 primitive zones at /control-center, all visible simultaneously (acc-001) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 36,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__stream_live_events_from_in-memory_bus_to_acc_page_via_sse_at__api_acc_events__acc-009_": {
+        "slug": "stream live events from in-memory bus to acc page via sse at /api/acc/events (acc-009)",
+        "verb": "can_read",
+        "description": "[can_read] stream live events from in-memory bus to acc page via sse at /api/acc/events (acc-009) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 37,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__persist_primitive_events_append-only_to____aegis_acc-events_db__separate_from_aegis_db_and_turn-store_db__acc-005_": {
+        "slug": "persist primitive events append-only to ~/.aegis/acc-events.db, separate from aegis.db and turn-store.db (acc-005)",
+        "verb": "can_read",
+        "description": "[can_read] persist primitive events append-only to ~/.aegis/acc-events.db, separate from aegis.db and turn-store.db (acc-005) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 38,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__render_pramana_oss_panel_from_already-shipping_src_kernel_merkle-ledger_ts__read-only_consume__not_new_infrastructure___acc-008_": {
+        "slug": "render pramana oss panel from already-shipping src/kernel/merkle-ledger.ts (read-only consume, not new infrastructure) (acc-008)",
+        "verb": "can_read",
+        "description": "[can_read] render pramana oss panel from already-shipping src/kernel/merkle-ledger.ts (read-only consume, not new infrastructure) (acc-008) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 39,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__detect_kavachos-ee_via_runtime_require_resolve_in_try-catch_and_render_ee-aware_extra_panel_if_present__acc-006_": {
+        "slug": "detect kavachos-ee via runtime require.resolve in try-catch and render ee-aware extra panel if present (acc-006)",
+        "verb": "can_read",
+        "description": "[can_read] detect kavachos-ee via runtime require.resolve in try-catch and render ee-aware extra panel if present (acc-006) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 40,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__display_honest_empty_state_per_zone_when_no_events_recorded___never_synthetic_demo_data__acc-002_": {
+        "slug": "display honest empty state per zone when no events recorded — never synthetic demo data (acc-002)",
+        "verb": "can_read",
+        "description": "[can_read] display honest empty state per zone when no events recorded — never synthetic demo data (acc-002) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 41,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      },
+      "ankr-aegis__render_per-agent_timeline_at__agent__id_with_events_ordered_by_emitted-at_across_all_primitives__acc-010_": {
+        "slug": "render per-agent timeline at /agent/:id with events ordered by emitted-at across all primitives (acc-010)",
+        "verb": "can_read",
+        "description": "[can_read] render per-agent timeline at /agent/:id with events ordered by emitted-at across all primitives (acc-010) on ankr-aegis (discoverable; not yet wireable)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "readOnlyHint": true,
+        "_meta": {
+          "req_mask": 1291807967,
+          "trust_mask": 255,
+          "bit": 42,
+          "risk": "normal",
+          "reversibility": "reversible",
+          "wire": null,
+          "wired": false
+        }
+      }
+    }
+  },
+  "command_registry": {
+    "schema": "command-forge-registry-v1",
+    "service": "aegis",
+    "commands": {
+      "launch any agent under linux seccomp-bpf kernel governance (kavachos run)": {
+        "slug": "launch any agent under linux seccomp-bpf kernel governance (kavachos run)",
+        "bit": 0,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "ca57239eb0597673",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "generate deterministic seccomp profile from trust-mask + domain in < 100ms (kos-010)": {
+        "slug": "generate deterministic seccomp profile from trust-mask + domain in < 100ms (kos-010)",
+        "bit": 1,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "6ba818b7c83672fb",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "generate domain-tuned falco runtime monitoring rules (maritime, freight, general)": {
+        "slug": "generate domain-tuned falco runtime monitoring rules (maritime, freight, general)",
+        "bit": 2,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "aab0439db46ac2de",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "seal every falco violation event with pramana sha-256 receipt chain (kos-005)": {
+        "slug": "seal every falco violation event with pramana sha-256 receipt chain (kos-005)",
+        "bit": 3,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "22d4ce00eed7ac85",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "audit session profile hash for drift — kernel enforcement evidence for eu ai act art. 14": {
+        "slug": "audit session profile hash for drift — kernel enforcement evidence for eu ai act art. 14",
+        "bit": 4,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "66205a19e939c2dc",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "intercept every claude code tool call before execution (pre-tool-use hook)": {
+        "slug": "intercept every claude code tool call before execution (pre-tool-use hook)",
+        "bit": 5,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "905feb8e698e4e73",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "enforce per-agent budget caps with cost attribution tree": {
+        "slug": "enforce per-agent budget caps with cost attribution tree",
+        "bit": 6,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "2e4150ff7b1981f6",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "block destructive commands (drop, truncate, rm -rf, prisma migrate reset)": {
+        "slug": "block destructive commands (drop, truncate, rm -rf, prisma migrate reset)",
+        "bit": 7,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "d38336a11102abf4",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "show live spend dashboard at port 4850 (v1 frontend — budget + sessions + alerts)": {
+        "slug": "show live spend dashboard at port 4850 (v1 frontend — budget + sessions + alerts)",
+        "bit": 8,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "0b800b0aa0db8c06",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "detect prompt injection and sockpuppet attacks (lakshman-rekha, ca-006)": {
+        "slug": "detect prompt injection and sockpuppet attacks (lakshman-rekha, ca-006)",
+        "bit": 9,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "128f0f792646d5b5",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "validate hanuman-g delegation chain at every agent spawn (7 axes)": {
+        "slug": "validate hanuman-g delegation chain at every agent spawn (7 axes)",
+        "bit": 10,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "de94ed11731468db",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "enforce per-agent sandbox policy (tool allowlist, path scope, db scope, bash allowlist)": {
+        "slug": "enforce per-agent sandbox policy (tool allowlist, path scope, db scope, bash allowlist)",
+        "bit": 11,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "9a6e388e8c5ea561",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "quarantine rogue agents (freeze session, preserve evidence, human-in-loop release)": {
+        "slug": "quarantine rogue agents (freeze session, preserve evidence, human-in-loop release)",
+        "bit": 12,
+        "verb": "can_act",
+        "risk": "high",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "POST"
+        },
+        "hash": "6426eda5efe27687",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "detect and resolve zombie agents (dead process + running state)": {
+        "slug": "detect and resolve zombie agents (dead process + running state)",
+        "bit": 13,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "aea6c51872571f98",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "write resume manifests for force-closed agents": {
+        "slug": "write resume manifests for force-closed agents",
+        "bit": 14,
+        "verb": "can_act",
+        "risk": "high",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "POST"
+        },
+        "hash": "dc23721f472cd48c",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "intercept dangerous actions: plain-english whats-app/email notification before execution": {
+        "slug": "intercept dangerous actions: plain-english whats-app/email notification before execution",
+        "bit": 15,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "cb6e44074d938532",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "assess blast radius of dangerous actions (which services would break downstream)": {
+        "slug": "assess blast radius of dangerous actions (which services would break downstream)",
+        "bit": 16,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "d77ae9e80fb56ccc",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "require dual-control approval for dan-4 irreversible actions": {
+        "slug": "require dual-control approval for dan-4 irreversible actions",
+        "bit": 17,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "ff5609b998997e8c",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "run automated weekly restore drills to verify backup integrity": {
+        "slug": "run automated weekly restore drills to verify backup integrity",
+        "bit": 18,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "297e8fb67440df1e",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "provide one-command panic button to freeze all running agent sessions": {
+        "slug": "provide one-command panic button to freeze all running agent sessions",
+        "bit": 19,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "db2ab3652f99c70e",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "display real-time traffic-light observability dashboard for non-technical operators": {
+        "slug": "display real-time traffic-light observability dashboard for non-technical operators",
+        "bit": 20,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "28674e851a9b79fc",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "authorize inter-service capability calls via bit-mask-os mask intersection in < 10ms (bmos-authorize)": {
+        "slug": "authorize inter-service capability calls via bit-mask-os mask intersection in < 10ms (bmos-authorize)",
+        "bit": 21,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "3bd8606801c5c874",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "inherit agent capabilities from parent agent via genetic bitmask propagation": {
+        "slug": "inherit agent capabilities from parent agent via genetic bitmask propagation",
+        "bit": 22,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "b046ed5a85493209",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "verify genetic lineage — confirm child agent trust-mask is valid subset of parent": {
+        "slug": "verify genetic lineage — confirm child agent trust-mask is valid subset of parent",
+        "bit": 23,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "ecc4aa0c32cf315d",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "capture pre-session service baseline (k-mask, trust-mask, req-mask) at session start (sor-t-101)": {
+        "slug": "capture pre-session service baseline (k-mask, trust-mask, req-mask) at session start (sor-t-101)",
+        "bit": 24,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "5bcfa5a88d81b5d3",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "probe service k-mask for overclaims and can-do drift against services.json (sor-t-202, sor-t-203)": {
+        "slug": "probe service k-mask for overclaims and can-do drift against services.json (sor-t-202, sor-t-203)",
+        "bit": 25,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "2640bb944302749f",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "generate and surface 5-8 line health brief per session via latest.brief.md symlink (sor-t-301)": {
+        "slug": "generate and surface 5-8 line health brief per session via latest.brief.md symlink (sor-t-301)",
+        "bit": 26,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "add2e0947c71892e",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "issue sealed agent session envelope (ase) with sha-256 sealed-hash at agent birth (ase-001)": {
+        "slug": "issue sealed agent session envelope (ase) with sha-256 sealed-hash at agent birth (ase-001)",
+        "bit": 27,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "4460017929ac9957",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "verify envelope integrity — detect mid-session tamper via sealed-hash recomputation (ase-002)": {
+        "slug": "verify envelope integrity — detect mid-session tamper via sealed-hash recomputation (ase-002)",
+        "bit": 28,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "28608641a64468e6",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "enforce declared-caps at gate.ts before capability registry check (ase-014)": {
+        "slug": "enforce declared-caps at gate.ts before capability registry check (ase-014)",
+        "bit": 29,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "69ebbd3a557f9345",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "enforce vertical and child perm-mask inheritance at spawn (ase-005, kav-065)": {
+        "slug": "enforce vertical and child perm-mask inheritance at spawn (ase-005, kav-065)",
+        "bit": 30,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "ffb363948be3310e",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "enforce ai proxy budget gate — 429 on budget-remaining=0 (ase-011)": {
+        "slug": "enforce ai proxy budget gate — 429 on budget-remaining=0 (ase-011)",
+        "bit": 31,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "f010ea2ed9e90e12",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "emit kavach.budget.threshold-warning with envelope-session-id at 80% budget (ase-yk-007)": {
+        "slug": "emit kavach.budget.threshold-warning with envelope-session-id at 80% budget (ase-yk-007)",
+        "bit": 32,
+        "verb": "can_act",
+        "risk": "high",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "POST"
+        },
+        "hash": "9a477ee5fa3965ef",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "write full session audit record at close — drift-set, declared vs actual (ase-010)": {
+        "slug": "write full session audit record at close — drift-set, declared vs actual (ase-010)",
+        "bit": 33,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "e0b2dc0c3b0d08b0",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "issue child envelopes with parent-session-id in sealed-hash — delegation chain (ase-008)": {
+        "slug": "issue child envelopes with parent-session-id in sealed-hash — delegation chain (ase-008)",
+        "bit": 34,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "0935616ca6dd3214",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "render @rocketlang/* package inventory from consumer's node-modules at /suite (acc-012)": {
+        "slug": "render @rocketlang/* package inventory from consumer's node-modules at /suite (acc-012)",
+        "bit": 35,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "5109fa1ba6b646b1",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "render single-page acc grid with 6 primitive zones at /control-center, all visible simultaneously (acc-001)": {
+        "slug": "render single-page acc grid with 6 primitive zones at /control-center, all visible simultaneously (acc-001)",
+        "bit": 36,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "bbeff12a09b449c6",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "stream live events from in-memory bus to acc page via sse at /api/acc/events (acc-009)": {
+        "slug": "stream live events from in-memory bus to acc page via sse at /api/acc/events (acc-009)",
+        "bit": 37,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "3e0caa6413cd4257",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "persist primitive events append-only to ~/.aegis/acc-events.db, separate from aegis.db and turn-store.db (acc-005)": {
+        "slug": "persist primitive events append-only to ~/.aegis/acc-events.db, separate from aegis.db and turn-store.db (acc-005)",
+        "bit": 38,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "637c1d5dbf19a5f7",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "render pramana oss panel from already-shipping src/kernel/merkle-ledger.ts (read-only consume, not new infrastructure) (acc-008)": {
+        "slug": "render pramana oss panel from already-shipping src/kernel/merkle-ledger.ts (read-only consume, not new infrastructure) (acc-008)",
+        "bit": 39,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "0b07454daf1f859c",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "detect kavachos-ee via runtime require.resolve in try-catch and render ee-aware extra panel if present (acc-006)": {
+        "slug": "detect kavachos-ee via runtime require.resolve in try-catch and render ee-aware extra panel if present (acc-006)",
+        "bit": 40,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "1762c59f276714d7",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "display honest empty state per zone when no events recorded — never synthetic demo data (acc-002)": {
+        "slug": "display honest empty state per zone when no events recorded — never synthetic demo data (acc-002)",
+        "bit": 41,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "ad7b15ca3d7b8c0a",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      },
+      "render per-agent timeline at /agent/:id with events ordered by emitted-at across all primitives (acc-010)": {
+        "slug": "render per-agent timeline at /agent/:id with events ordered by emitted-at across all primitives (acc-010)",
+        "bit": 42,
+        "verb": "can_read",
+        "risk": "normal",
+        "wire": {
+          "kind": "rest",
+          "route": null,
+          "method": "GET"
+        },
+        "hash": "b34e397de9c34c86",
+        "generated_at": "2026-09-25",
+        "generated_by": "command-forge P3 (CMF-002/003)"
+      }
+    },
+    "generated_at": "2026-09-25T07:55:22.821Z"
+  },
+  "command_face": {
+    "optin": true,
+    "ruled": "Founder ruling 2026-09-25 (CMF-T3.3): first opt-in set — ankr-maritime + aegis",
+    "date": "2026-09-25"
   }
 }
