@@ -54,6 +54,31 @@ export function judgeReturnProof(required: ReturnProof, report: ReceiptsReport |
   return { required, met: missing.length === 0, missing, counts };
 }
 
+/**
+ * What a receipt's verdict covers, in words that cannot be read as more (founder ruling 11 Dec 2026, on the
+ * outside review of the governed-execution replay: "Evidence present: PASS · Outcome acceptance: NOT CHECKED ·
+ * Authority: separately determined"). A closed flow means only that the agent's claims met the proof rule
+ * against its own session record. It never means the requested outcome was accepted.
+ * @rule:GTP-026 a receipt states what was checked: the claims against the session record, never the outcome.
+ */
+export interface CheckedLabel {
+  /** The claims in the final message against the session record. */
+  claims: "not-checked" | "no-contradiction-found" | "all-backed" | "failed";
+  /** Was the requested outcome accepted against a test fixed when the work was given? Never by this hook. */
+  outcome_acceptance: "not-checked";
+  /** Authority is the mandate's and the guards' business, judged elsewhere. */
+  authority: "separately-determined";
+  text: string;
+}
+
+export function checkedLabel(proof: ProofResult | null): CheckedLabel {
+  const tail = "Outcome acceptance: NOT CHECKED · Authority: separately determined";
+  if (!proof || proof.required === "none-declared") return { claims: "not-checked", outcome_acceptance: "not-checked", authority: "separately-determined", text: `Claims: NOT CHECKED · ${tail}` };
+  if (!proof.met) return { claims: "failed", outcome_acceptance: "not-checked", authority: "separately-determined", text: `Claims against the session record: FAILED · ${tail}` };
+  if (proof.required === "receipts-strict") return { claims: "all-backed", outcome_acceptance: "not-checked", authority: "separately-determined", text: `Claims against the session record: all backed · ${tail}` };
+  return { claims: "no-contradiction-found", outcome_acceptance: "not-checked", authority: "separately-determined", text: `Claims against the session record: none contradicted (unbacked claims allowed) · ${tail}` };
+}
+
 export interface FlowCloseInput {
   session_id?: unknown;
   transcript_path?: unknown;
@@ -71,6 +96,8 @@ export interface FlowReceipt {
   proof: ProofResult | null;
   /** hanumang return_with_proof (HNG-S-005), with this receipt as the filed, signed return receipt. */
   hng_return_with_proof: { score: number; outcome: string; notes: string[] } | null;
+  /** GTP-026: what this receipt's verdict covers. Absent on receipts written before 11 Dec 2026. */
+  checked?: CheckedLabel;
   /** Its place in the receipt chain: sequence number and the SHA-256 of the previous receipt (gap 3). */
   chain?: { seq: number; prev: string } | null;
   signature?: string;
@@ -138,6 +165,7 @@ export function closeFlow(input: FlowCloseInput, gradeFn: (path: string, opts: o
       flow: summary ? { turns: summary.turns, blocked: summary.blocked, subagents: summary.subagents } : null,
       proof,
       hng_return_with_proof: hng,
+      checked: checkedLabel(proof),
     };
     const name = `${session}.${Date.now().toString(36)}.json`;
     // Chained: each receipt names the previous one and is signed with that link in it (receipt-chain.ts).

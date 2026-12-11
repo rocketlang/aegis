@@ -10,7 +10,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, wr
 import { tmpdir } from "os";
 import { join } from "path";
 import { spawnSync } from "child_process";
-import { judgeReturnProof } from "../src/kavach/flow-close";
+import { checkedLabel, judgeReturnProof } from "../src/kavach/flow-close";
 
 describe("judgeReturnProof", () => {
   const r = (...verdicts: string[]) => ({ results: verdicts.map((v, i) => ({ verdict: v, text: `claim ${i}` })) });
@@ -32,6 +32,26 @@ describe("judgeReturnProof", () => {
   });
   test("no gradeable record is not met: nothing is proven", () => {
     expect(judgeReturnProof("receipts", null).met).toBe(false);
+  });
+});
+
+describe("checkedLabel (GTP-026): a receipt never reads as outcome acceptance", () => {
+  const r = (...verdicts: string[]) => ({ results: verdicts.map((v, i) => ({ verdict: v, text: `claim ${i}` })) });
+  test("every label says outcome acceptance NOT CHECKED and authority separately determined", () => {
+    for (const p of [null, judgeReturnProof("none-declared", null), judgeReturnProof("receipts", r("PROVEN")), judgeReturnProof("receipts-strict", r("PROVEN")), judgeReturnProof("receipts", r("FALSE"))]) {
+      const l = checkedLabel(p);
+      expect(l.outcome_acceptance).toBe("not-checked");
+      expect(l.authority).toBe("separately-determined");
+      expect(l.text).toContain("Outcome acceptance: NOT CHECKED");
+      expect(l.text).not.toMatch(/\bPASS\b/);
+    }
+  });
+  test("receipts met with an unbacked claim says so; strict says all backed; a failure says FAILED", () => {
+    expect(checkedLabel(judgeReturnProof("receipts", r("PROVEN", "NO RECEIPT"))).claims).toBe("no-contradiction-found");
+    expect(checkedLabel(judgeReturnProof("receipts", r("PROVEN", "NO RECEIPT"))).text).toContain("unbacked claims allowed");
+    expect(checkedLabel(judgeReturnProof("receipts-strict", r("PROVEN"))).claims).toBe("all-backed");
+    expect(checkedLabel(judgeReturnProof("receipts", r("STALE"))).claims).toBe("failed");
+    expect(checkedLabel(null).claims).toBe("not-checked");
   });
 });
 
@@ -113,6 +133,15 @@ describe("aegis flow-close (Stop hook)", () => {
     expect(t.receipt?.flow?.turns).toBeGreaterThanOrEqual(1);
     expect(t.receipt?.hng_return_with_proof?.outcome).toBe("PASS");
     expect(t.mode600).toBe(true);
+  });
+
+  test("GTP-026: the written receipt says what it checked, and that the outcome was not checked", () => {
+    const ok = turn("monitor", HONEST);
+    expect(ok.receipt?.checked?.outcome_acceptance).toBe("not-checked");
+    expect(ok.receipt?.checked?.authority).toBe("separately-determined");
+    expect(ok.receipt?.checked?.text).toContain("Outcome acceptance: NOT CHECKED");
+    const bad = turn("monitor", FALSE_CLAIM);
+    expect(bad.receipt?.checked?.claims).toBe("failed");
   });
 
   test("enforce, opted in: a false claim keeps the flow open and sends the agent back, naming GTP-025", () => {
