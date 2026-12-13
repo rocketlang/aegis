@@ -41,6 +41,15 @@ export function ledgerField(v: unknown, max: number): string | null {
   return typeof v === "string" && v.length > 0 ? v.slice(0, max).replace(UNSEEN_CHARS, "?") : null;
 }
 
+/**
+ * How long a row's session may be. 80 for every kind but bell-book. A bell-book session is "rows=<n> head=<64 hex>"
+ * with n up to 12 digits, so up to 87 characters: at 80 a book of 100,000 rows or more lost the end of its head
+ * (signed ledger seq 355, abot, 13 Dec 2026: 63 hex kept). 96 leaves room and is still a fixed bound.
+ */
+export function sessionMax(kind: string | null | undefined): number {
+  return kind === "bell-book" ? 96 : 80;
+}
+
 /** For showing a person text an agent chose: unseen characters are written out (\\x1b), never sent to the terminal. */
 export function visible(s: string): string {
   return String(s).replace(UNSEEN_CHARS, (c) => { const n = c.charCodeAt(0); return n < 256 ? `\\x${n.toString(16).padStart(2, "0")}` : `\\u${n.toString(16).padStart(4, "0")}`; });

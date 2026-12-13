@@ -24,7 +24,7 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "f
 import { join } from "path";
 import {
   generateLedgerKeypair, signLedgerRow, signHeartbeat, signReceipt, rowHash, verifyLedgerRows,
-  type LedgerPayload, type SignedRow, type LedgerVerdict, type Receipt, ledgerField,
+  type LedgerPayload, type SignedRow, type LedgerVerdict, type Receipt, ledgerField, sessionMax,
 } from "./ledger-sign";
 import { sendToWitness, sendHeartbeat, witnessHighWaterMark } from "./witness-client";
 import { signAnchor, utcDay, type Anchor } from "./ledger-anchor";
@@ -208,7 +208,7 @@ export class LedgerAuthority {
       kind: ask.kind === "override" ? "override" : ask.kind === "bell-book" ? "bell-book" : ask.kind === "revocation" ? "revocation" : "refused",
       gate: clip(ask.gate, 80) ?? "unknown",
       rule: clip(ask.rule, 60),
-      session: clip(ask.session, 80),
+      session: clip(ask.session, sessionMax(ask.kind)),
     };
     const row = signLedgerRow(payload, t.seq + 1, t.hash, this.privateKey);
     // One whole row or nothing (appendWholeLine). After a partial line that could not be removed, start on a new line.

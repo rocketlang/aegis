@@ -20,7 +20,7 @@ const { Bulkhead } = await import("../src/bulkhead/bulkhead");
 const { verifyAnchors } = await import("../src/bulkhead/bell-book");
 const { LedgerAuthority } = await import("../src/core/ledger-authority");
 const { checkAuthorityReply } = await import("../src/core/refusal-ledger");
-const { verifyRowSig, verifyLedgerRows } = await import("../src/core/ledger-sign");
+const { verifyRowSig, verifyLedgerRows, signLedgerRow } = await import("../src/core/ledger-sign");
 const { PERM_STANDARD } = await import("../src/kavach/perm-mask");
 
 const authorities: Array<{ stop(): void }> = [];
@@ -100,6 +100,33 @@ describe("the authority's side — a bell-book row is its own kind, held to one 
     expect(() => la.record({ gate: "mcp-forge", kind: "bell-book", session: `rows=30 head=${"d".repeat(32)}` })).toThrow();
     expect(() => la.record({ gate: "mcp-forge", kind: "bell-book", rule: "MCF-004", session: `rows=1 head=${"d".repeat(64)}` })).toThrow();
     expect(() => la.record({ gate: "mcp-forge-2", kind: "bell-book", session: `rows=1 head=${"d".repeat(64)}` })).toThrow();
+  });
+  test("a book of 100,000 rows or more keeps its whole head (seq 355, 13 Dec 2026: 80 characters cut the 64th hex)", () => {
+    const la = authority();
+    for (const rows of [285462, 999999999999]) {
+      const session = `rows=${rows} head=${"e".repeat(64)}`;
+      expect(session.length).toBeGreaterThan(80);
+      const row = la.record({ gate: "abot", kind: "bell-book", session });
+      expect(row.session).toBe(session);
+      const asked = { gate: "abot", rule: null, kind: "bell-book", session };
+      const r = la.record(asked);
+      expect(checkAuthorityReply(asked, "cd".repeat(16), { ok: true, value: { seq: r.seq, row: r, receipt: la.receipt("cd".repeat(16), r) } }, la.publicKey))
+        .toMatchObject({ seq: r.seq, check: "verified" });
+    }
+    expect(verifyLedgerRows(ledgerRows(la), la.publicKey).ok).toBe(true);
+  });
+  test("a signed row whose head was cut is not taken as the anchor that was asked for", () => {
+    const la = authority();
+    const asked = { gate: "abot", rule: null, kind: "bell-book", session: `rows=285462 head=${"e".repeat(64)}` };
+    // What a 2.30.0 authority stored: the same row, signed under its key, with the session cut at 80.
+    const cut = signLedgerRow({ ts: new Date().toISOString(), kind: "bell-book", gate: "abot", rule: null, session: asked.session.slice(0, 80) },
+      1, "0".repeat(64), (la as any).privateKey);
+    const a = checkAuthorityReply(asked, "ef".repeat(16), { ok: true, value: { seq: cut.seq, row: cut, receipt: la.receipt("ef".repeat(16), cut) } }, la.publicKey) as { error?: string };
+    expect(a.error).toMatch(/not the refusal that was asked for/);
+  });
+  test("every other kind is still cut at 80", () => {
+    const row = authority().record({ gate: "check-destructive", rule: "KAV-052", session: "s".repeat(120) });
+    expect(row.session).toBe("s".repeat(80));
   });
   test("a refusal is unchanged (kind refused)", () => {
     expect(authority().record({ gate: "check-destructive", rule: "KAV-052" }).kind).toBe("refused");

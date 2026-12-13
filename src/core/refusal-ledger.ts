@@ -32,7 +32,7 @@ import { homedir } from "os";
 import { dirname, join } from "path";
 import { randomBytes } from "crypto";
 import {
-  signLedgerRow, rowHash, verifyLedgerRows, verifyRowSig, verifyReceipt, ledgerField,
+  signLedgerRow, rowHash, verifyLedgerRows, verifyRowSig, verifyReceipt, ledgerField, sessionMax,
   type LedgerPayload, type SignedRow, type LedgerVerdict, type Receipt,
 } from "./ledger-sign";
 
@@ -170,7 +170,7 @@ export function checkAuthorityReply(
   if (!verifyRowSig(row, pinnedKey)) return no("the row's signature is not by that key");
   if (row.seq !== v.seq) return no("the row's number is not the number given");
   if (row.gate !== (clipTo(req.gate, 80) ?? "unknown") || (row.rule ?? null) !== clipTo(req.rule, 60)
-    || row.kind !== expectedKind(req.kind) || (row.session ?? null) !== clipTo(req.session, 80)) {
+    || row.kind !== expectedKind(req.kind) || (row.session ?? null) !== clipTo(req.session, sessionMax(req.kind))) {
     return no("the row is not the refusal that was asked for");
   }
   if (receipt.nonce !== nonce) return no("the receipt is for another ask");
