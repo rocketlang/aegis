@@ -216,7 +216,7 @@ function askOnce(socket: string, req: Record<string, unknown>): any {
  * would put a false refusal in the signed ledger for good; so it is asked first whether it knows the
  * kind, and nothing is sent unless it says so. Never throws.
  */
-export function askAuthorityBellBook(rows: number, head: string, gate: "bulkhead" | "acp-core" | "abot" = "bulkhead"): AuthorityAnswer {
+export function askAuthorityBellBook(rows: number, head: string, gate: "bulkhead" | "acp-core" | "abot" | "mcp-forge" = "bulkhead"): AuthorityAnswer {
   const socket = ledgerSocket();
   if (!socket) return { error: "no ledger authority is configured on this box (no socket, no pointer file)" };
   let status: any;

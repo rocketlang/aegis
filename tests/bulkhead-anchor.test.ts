@@ -92,6 +92,15 @@ describe("the authority's side — a bell-book row is its own kind, held to one 
     expect(() => la.record({ gate: "abot", kind: "bell-book", rule: "ABOT-002", session: `rows=1 head=${"c".repeat(64)}` })).toThrow();
     expect(() => la.record({ gate: "abot-2", kind: "bell-book", session: `rows=1 head=${"c".repeat(64)}` })).toThrow();
   });
+  test("mcp-forge: a front door's receipt chain may checkpoint its head, held to the same one shape", () => {
+    const la = authority();
+    const row = la.record({ gate: "mcp-forge", kind: "bell-book", session: `rows=30 head=${"d".repeat(64)}` });
+    expect(row).toMatchObject({ kind: "bell-book", gate: "mcp-forge", rule: null });
+    expect(verifyLedgerRows(ledgerRows(la), la.publicKey).ok).toBe(true);
+    expect(() => la.record({ gate: "mcp-forge", kind: "bell-book", session: `rows=30 head=${"d".repeat(32)}` })).toThrow();
+    expect(() => la.record({ gate: "mcp-forge", kind: "bell-book", rule: "MCF-004", session: `rows=1 head=${"d".repeat(64)}` })).toThrow();
+    expect(() => la.record({ gate: "mcp-forge-2", kind: "bell-book", session: `rows=1 head=${"d".repeat(64)}` })).toThrow();
+  });
   test("a refusal is unchanged (kind refused)", () => {
     expect(authority().record({ gate: "check-destructive", rule: "KAV-052" }).kind).toBe("refused");
   });

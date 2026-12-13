@@ -101,10 +101,12 @@ export const BELL_BOOK_SESSION = /^rows=[1-9][0-9]{0,11} head=[0-9a-f]{64}$/;
  * Control Plane core's receipt chain (ACP-T5.6: its tip lands in this ledger, which is anchored daily in the public
  * log, so a rewrite of the core's chain is detectable off-box), and abot's evidence ledger (ABOT-002, founder
  * 14 Nov 2026 "yes anchor checkpoints": each daily checkpoint's line count and last hash, so abot's observations of
- * ANKR's own capability cannot be rewritten on this host unnoticed). A named list, never a pattern: adding a book is
- * a reviewed change to this line.
+ * ANKR's own capability cannot be rewritten on this host unnoticed), and the receipt chain of an mcp-forge front door
+ * (gate "mcp-forge"; founder 13 Dec 2026 "yes build step 1, anchor the receipt head": the line count and the sha256 of
+ * those lines, so a receipts file cut from the end or rewritten before an anchor is detectable off-box). A named list,
+ * never a pattern: adding a book is a reviewed change to this line.
  */
-export const BELL_BOOK_GATES: ReadonlySet<string> = new Set(["bulkhead", "acp-core", "abot"]);
+export const BELL_BOOK_GATES: ReadonlySet<string> = new Set(["bulkhead", "acp-core", "abot", "mcp-forge"]);
 
 /**
  * The one session a revocation row may carry: the id of the mandate a person revoked (kavach/mandate.ts,
